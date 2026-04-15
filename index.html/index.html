@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HOROSCOPO</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/p5@1.9.0/lib/p5.min.js"></script>
+
+  <style>
+    body {
+      background-color: #0d1f0f;
+      color: white;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+    }
+
+    /* ---- FONDO INTERACTIVO ---- */
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Todo el contenido encima del canvas */
+    .columns, p.mi-titulo, p.mi-subtitulo,
+    p[style*="Los astros"] {
+      position: relative;
+      z-index: 1;
+    }
+
+    .mi-titulo {
+      color: #4caf50;
+      text-align: center;
+      font-size: 2rem;
+      margin-bottom: 6px;
+    }
+
+    .mi-subtitulo {
+      color: #81c784;
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 0.85rem;
+      letter-spacing: 3px;
+    }
+
+    .caja-verde {
+      background-color: #0a2e0c;
+      border: 1px solid #2e5e30;
+      border-radius: 12px;
+      padding: 25px;
+    }
+
+    .fila-fecha {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .bloque-selector {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .etiqueta-selector {
+      font-size: 0.7rem;
+      color: #81c784;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .mi-select {
+      background-color: #112913;
+      border: 1px solid #4caf50;
+      border-radius: 8px;
+      color: white;
+      padding: 10px 8px;
+      font-size: 0.95rem;
+      width: 100%;
+      cursor: pointer;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234caf50' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      padding-right: 30px;
+    }
+
+    .mi-select:focus {
+      border-color: #81c784;
+      box-shadow: 0 0 8px rgba(76, 175, 80, 0.3);
+    }
+
+    .mi-boton {
+      background-color: transparent;
+      border: 2px solid #4caf50;
+      border-radius: 8px;
+      color: #4caf50;
+      padding: 10px;
+      width: 100%;
+      font-size: 1rem;
+      cursor: pointer;
+      letter-spacing: 1px;
+    }
+
+    .mi-boton:hover {
+      background-color: #4caf50;
+      color: #0d1f0f;
+      font-weight: bold;
+    }
+
+    .fila-signo {
+      background-color: #0a2e0c;
+      border: 1px solid #2e5e30;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .fila-signo:hover  { border-color: #4caf50; background-color: #112913; }
+    .fila-signo.activo { border-color: #4caf50; background-color: #112913; }
+
+    .etiqueta {
+      display: inline-block;
+      border: 1px solid #4caf50;
+      color: #4caf50;
+      border-radius: 20px;
+      padding: 3px 12px;
+      margin: 4px;
+      font-size: 0.8rem;
+    }
+
+    #resultado { display: none; }
+  </style>
+</head>
+<body>
+
+  <p class="mi-titulo">&#127807; Horoscopo Gomelo &#127807;</p>
+  <p class="mi-subtitulo">&#10022; descubre lo que los astros dicen sobre ti &#10022;</p>
+
+  <div class="columns is-centered">
+    <div class="column is-5">
+      <div class="caja-verde">
+        <p class="title is-6" style="color:#81c784; margin-bottom:16px">
+          &#128197; ¿Cuando naciste?
+        </p>
+        <div class="fila-fecha">
+          <div class="bloque-selector">
+            <span class="etiqueta-selector">Dia</span>
+            <select id="sel-dia" class="mi-select">
+              <option value="">--</option>
+            </select>
+          </div>
+          <div class="bloque-selector">
+            <span class="etiqueta-selector">Mes</span>
+            <select id="sel-mes" class="mi-select">
+              <option value="">--</option>
+              <option value="1">Enero</option>
+              <option value="2">Febrero</option>
+              <option value="3">Marzo</option>
+              <option value="4">Abril</option>
+              <option value="5">Mayo</option>
+              <option value="6">Junio</option>
+              <option value="7">Julio</option>
+              <option value="8">Agosto</option>
+              <option value="9">Septiembre</option>
+              <option value="10">Octubre</option>
+              <option value="11">Noviembre</option>
+              <option value="12">Diciembre</option>
+            </select>
+          </div>
+          <div class="bloque-selector">
+            <span class="etiqueta-selector">AÑO</span>
+            <select id="sel-ano" class="mi-select">
+              <option value="">----</option>
+            </select>
+          </div>
+        </div>
+        <button class="mi-boton" onclick="detectarSigno()">
+          &#10022; Descubrir mi signo &#10022;
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="columns is-centered">
+    <div class="column is-5">
+      <p class="title is-6" style="color:#81c784; margin-bottom:10px">
+        O elijalo sumerce
+      </p>
+      <div id="listaSignos"></div>
+    </div>
+  </div>
+
+  <div class="columns is-centered">
+    <div class="column is-5">
+      <div id="resultado" class="caja-verde">
+        <p id="res-emoji"    class="has-text-centered" style="font-size:3.5rem; margin-bottom:6px"></p>
+        <p id="res-nombre"   class="title is-3 has-text-centered" style="color:#4caf50; margin-bottom:4px"></p>
+        <p id="res-elemento" class="has-text-centered" style="color:#81c784; font-size:0.85rem; margin-bottom:14px"></p>
+        <hr style="background-color:#2e5e30;" />
+        <p id="desc1" style="text-align:left;   color:#ccc;    margin-bottom:10px"></p>
+        <p id="desc2" style="text-align:center; color:#4caf50; font-weight:bold; margin-bottom:10px"></p>
+        <p id="desc3" style="text-align:right;  color:#81c784; font-style:italic"></p>
+        <div id="palabras" class="has-text-centered" style="margin-top:14px"></div>
+      </div>
+    </div>
+  </div>
+
+  <p style="text-align:center; color:#2e5e30; margin-top:30px; font-size:0.75rem; position:relative; z-index:1;">
+    Los astros hablan, tu decides.
+  </p>
+
+  <script>
+
+    // ============================================================
+    // ARREGLO DE SIGNOS
+    // ============================================================
+    var signos = [
+      { emoji:"\u2648", nombre:"Aries",      fechas:"21 Mar - 19 Abr", elemento:"Fuego - Marte",     palabras:["Valiente","Lider","Impulsivo"],     desc1:"Aries llega con energia arrolladora. Su confianza es dificil de ignorar.",         desc2:"Naciste para iniciar, no para esperar.",                 desc3:"Cuando te propones algo, nada te detiene."            },
+      { emoji:"\u2649", nombre:"Tauro",       fechas:"20 Abr - 20 May", elemento:"Tierra - Venus",    palabras:["Leal","Paciente","Estable"],         desc1:"Tauro construye su mundo con calma y determinacion, paso a paso.",                 desc2:"Tu paciencia es tu mayor fortaleza.",                    desc3:"Eres el ancla que todos necesitan."                   },
+      { emoji:"\u264a", nombre:"Geminis",     fechas:"21 May - 20 Jun", elemento:"Aire - Mercurio",   palabras:["Curioso","Ingenioso","Adaptable"],   desc1:"La mente de Geminis nunca descansa. Siempre hay algo nuevo por aprender.",        desc2:"Tu curiosidad te lleva a lugares increibles.",           desc3:"Dos almas en un cuerpo, ambas extraordinarias."       },
+      { emoji:"\u264b", nombre:"Cancer",      fechas:"21 Jun - 22 Jul", elemento:"Agua - Luna",       palabras:["Empatico","Intuitivo","Leal"],       desc1:"Cancer siente el mundo con una profundidad que pocos entienden.",                 desc2:"Tu corazon es un refugio para quienes mas lo necesitan.", desc3:"Tu sensibilidad es tu mayor fortaleza."              },
+      { emoji:"\u264c", nombre:"Leo",         fechas:"23 Jul - 22 Ago", elemento:"Fuego - Sol",       palabras:["Carismatico","Generoso","Creativo"], desc1:"Leo nacio para brillar e iluminar a quienes lo rodean.",                          desc2:"Tu generosidad no tiene limites.",                       desc3:"El mundo es tu escenario."                           },
+      { emoji:"\u264d", nombre:"Virgo",       fechas:"23 Ago - 22 Sep", elemento:"Tierra - Mercurio", palabras:["Analitico","Detallista","Practico"], desc1:"Virgo ve lo que los demas pasan por alto con una precision admirable.",           desc2:"Ayudar a los demas es tu vocacion.",                     desc3:"La perfeccion que buscas te hace crecer."            },
+      { emoji:"\u264e", nombre:"Libra",       fechas:"23 Sep - 22 Oct", elemento:"Aire - Venus",      palabras:["Justo","Armonioso","Social"],        desc1:"Libra busca el equilibrio en todas sus relaciones y decisiones.",                 desc2:"Ves la belleza en todo lo que te rodea.",                desc3:"Tiendes puentes donde otros levantan muros."          },
+      { emoji:"\u264f", nombre:"Escorpio",    fechas:"23 Oct - 21 Nov", elemento:"Agua - Pluton",     palabras:["Intenso","Resiliente","Perceptivo"], desc1:"Escorpio va siempre a las profundidades de todo lo que toca.",                   desc2:"Tu intensidad es exactamente tu magia.",                 desc3:"Siempre resurges mas fuerte."                         },
+      { emoji:"\u2650", nombre:"Sagitario",   fechas:"22 Nov - 21 Dic", elemento:"Fuego - Jupiter",   palabras:["Aventurero","Libre","Optimista"],    desc1:"Sagitario siempre busca nuevos horizontes con una gran sonrisa.",                desc2:"Tu honestidad es un regalo que pocos se atreven a dar.", desc3:"La libertad es tu forma de respirar."                },
+      { emoji:"\u2651", nombre:"Capricornio", fechas:"22 Dic - 19 Ene", elemento:"Tierra - Saturno",  palabras:["Ambicioso","Disciplinado","Maduro"], desc1:"Capricornio sabe que el esfuerzo siempre vale la pena al final.",                desc2:"Piensas en el futuro cuando otros solo ven el hoy.",     desc3:"Eres el arquitecto de tu propio destino."            },
+      { emoji:"\u2652", nombre:"Acuario",     fechas:"20 Ene - 18 Feb", elemento:"Aire - Urano",      palabras:["Visionario","Original","Innovador"], desc1:"Acuario ve el futuro antes que los demas. Su mente es unica.",                   desc2:"Luchas siempre por causas mas grandes que tu mismo.",    desc3:"El mundo te necesita exactamente como eres."         },
+      { emoji:"\u2653", nombre:"Piscis",      fechas:"19 Feb - 20 Mar", elemento:"Agua - Neptuno",    palabras:["Sonador","Empatico","Artistico"],    desc1:"Piscis vive entre el mundo real y el que imagina con su creatividad.",           desc2:"Tu sensibilidad es tu superpoder.",                      desc3:"Siempre llegas al corazon de las personas."          }
+    ];
+
+
+    // VARIABLES GLOBALES DEL FONDO
+    
+    var estrellas = [];     // arreglo con todas las estrellas
+    var NUM_ESTRELLAS = 120;
+
+
+    // 
+    // SETUP de p5.js
+    // 
+    function setup() {
+
+      // Creamos el canvas del tamaño de la ventana
+      var lienzo = createCanvas(windowWidth, windowHeight);
+
+      // Lo mandamos al fondo con CSS
+      lienzo.style("position", "fixed");
+      lienzo.style("top", "0");
+      lienzo.style("left", "0");
+      lienzo.style("z-index", "0");
+      lienzo.style("pointer-events", "none");
+
+      // Creamos las estrellas con posiciones y velocidades aleatorias
+      for (var i = 0; i < NUM_ESTRELLAS; i++) {
+        estrellas.push({
+          x:         random(width),
+          y:         random(height),
+          tam:       random(1, 3.5),       // tamaño base
+          brillo:    random(100, 255),     // alfa inicial
+          velocidad: random(0.3, 1.2),    // velocidad de parpadeo
+          fase:      random(TWO_PI)        // fase del seno para que no parpadeeen igual
+        });
+      }
+
+      // Setup de los selectores
+
+      var selectDia = select("#sel-dia");
+      for (var d = 1; d <= 31; d++) {
+        selectDia.elt.innerHTML += '<option value="' + d + '">' + d + '</option>';
+      }
+
+      var selectAno = select("#sel-ano");
+      var anoActual = year();
+      for (var a = anoActual; a >= anoActual - 100; a--) {
+        selectAno.elt.innerHTML += '<option value="' + a + '">' + a + '</option>';
+      }
+
+      var lista = select("#listaSignos");
+      for (var i = 0; i < signos.length; i++) {
+        var s = signos[i];
+        var fila = createElement("div");
+        fila.class("fila-signo");
+        fila.attribute("data-indice", i);
+        fila.elt.innerHTML =
+          '<span style="font-size:1.6rem">' + s.emoji + '</span>' +
+          '<div>' +
+            '<strong style="color:#4caf50">' + s.nombre + '</strong>' +
+            '<br>' +
+            '<small style="color:#81c784">' + s.fechas + '</small>' +
+          '</div>';
+        (function(indice) {
+          fila.mousePressed(function() {
+            mostrarSigno(indice);
+          });
+        })(i);
+        fila.parent(lista);
+      }
+    }
+
+
+    
+    // Aqui dibujamos el fondo interactivo
+   
+    function draw() {
+
+      // Fondo oscuro semitransparente para efecto de estela suave
+      background(13, 31, 15, 25);  // color del body: #0d1f0f
+
+      // Calculamos cuanto se acerca el mouse al centro
+      var cx = width  / 2;
+      var cy = height / 2;
+      var distMouse = dist(mouseX, mouseY, cx, cy);
+      var influencia = map(distMouse, 0, width / 2, 1.5, 0.5); // mas brillo cerca del mouse
+
+      noStroke();
+
+      for (var i = 0; i < estrellas.length; i++) {
+        var e = estrellas[i];
+
+        // Parpadeo: usamos seno con la fase individual de cada estrella
+        var parpadeo = sin(frameCount * e.velocidad * 0.05 + e.fase);
+        var alfa = map(parpadeo, -1, 1, 60, e.brillo) * influencia;
+        alfa = constrain(alfa, 0, 255);
+
+        // Color: verde-blanco para combinar con el tema
+        fill(180, 255, 185, alfa);
+
+        // Dibujar la estrella como un circulo
+        circle(e.x, e.y, e.tam * map(parpadeo, -1, 1, 0.5, 1.5));
+      }
+
+      // Particulas que siguen al mouse (solo si el mouse esta en la ventana)
+      if (mouseX > 0 && mouseX < width && mouseY > 0 && mouseY < height) {
+        for (var p = 0; p < 3; p++) {
+          var px = mouseX + random(-30, 30);
+          var py = mouseY + random(-30, 30);
+          var alfa2 = random(30, 120);
+          fill(76, 175, 80, alfa2);
+          circle(px, py, random(1, 3));
+        }
+      }
+    }
+
+
+    // ============================================================
+    // Ajustar el canvas si cambia el tamaño de la ventana
+    // ============================================================
+    function windowResized() {
+      resizeCanvas(windowWidth, windowHeight);
+    }
+
+
+    
+    // FUNCION detectarSigno()
+    // ============================================================
+    function detectarSigno() {
+      var dia = int(select("#sel-dia").value());
+      var mes = int(select("#sel-mes").value());
+      var ano = int(select("#sel-ano").value());
+
+      if (!dia || !mes || !ano) {
+        alert("Por favor elige el dia, mes y ano de tu nacimiento.");
+        return;
+      }
+
+      var indiceEncontrado = -1;
+
+      if      (mes == 3  && dia >= 21 || mes == 4  && dia <= 19) { indiceEncontrado = 0;  }
+      else if (mes == 4  && dia >= 20 || mes == 5  && dia <= 20) { indiceEncontrado = 1;  }
+      else if (mes == 5  && dia >= 21 || mes == 6  && dia <= 20) { indiceEncontrado = 2;  }
+      else if (mes == 6  && dia >= 21 || mes == 7  && dia <= 22) { indiceEncontrado = 3;  }
+      else if (mes == 7  && dia >= 23 || mes == 8  && dia <= 22) { indiceEncontrado = 4;  }
+      else if (mes == 8  && dia >= 23 || mes == 9  && dia <= 22) { indiceEncontrado = 5;  }
+      else if (mes == 9  && dia >= 23 || mes == 10 && dia <= 22) { indiceEncontrado = 6;  }
+      else if (mes == 10 && dia >= 23 || mes == 11 && dia <= 21) { indiceEncontrado = 7;  }
+      else if (mes == 11 && dia >= 22 || mes == 12 && dia <= 21) { indiceEncontrado = 8;  }
+      else if (mes == 12 && dia >= 22 || mes == 1  && dia <= 19) { indiceEncontrado = 9;  }
+      else if (mes == 1  && dia >= 20 || mes == 2  && dia <= 18) { indiceEncontrado = 10; }
+      else if (mes == 2  && dia >= 19 || mes == 3  && dia <= 20) { indiceEncontrado = 11; }
+
+      if (indiceEncontrado == -1) {
+        alert("No se pudo detectar el signo. Revisa la fecha.");
+        return;
+      }
+
+      mostrarSigno(indiceEncontrado);
+    }
+
+
+    
+    
+    function mostrarSigno(indice) {
+      var s = signos[indice];
+
+      var todasLasFilas = selectAll(".fila-signo");
+      for (var i = 0; i < todasLasFilas.length; i++) {
+        todasLasFilas[i].removeClass("activo");
+      }
+      todasLasFilas[indice].addClass("activo");
+
+      select("#res-emoji").elt.textContent    = s.emoji;
+      select("#res-nombre").elt.textContent   = s.nombre;
+      select("#res-elemento").elt.textContent = s.elemento;
+      select("#desc1").elt.textContent        = s.desc1;
+      select("#desc2").elt.textContent        = s.desc2;
+      select("#desc3").elt.textContent        = s.desc3;
+
+      var contenedor = select("#palabras");
+      contenedor.elt.innerHTML = "";
+      for (var j = 0; j < s.palabras.length; j++) {
+        var etiq = createElement("span", s.palabras[j]);
+        etiq.class("etiqueta");
+        etiq.parent(contenedor);
+      }
+
+      select("#resultado").style("display", "block");
+      select("#resultado").elt.scrollIntoView({ behavior: "smooth" });
+    }
+
+  </script>
+
+</body>
+</html>
